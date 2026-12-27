@@ -1,0 +1,87 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>بازی ۲۰۰ لغت</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="بازی آموزشی ۲۰۰ لغت انگلیسی آزمون ورودی با معنی فارسی. دو بازی دارد: چهارگزینه‌ای و مچ کردن (وصل کردن لغت به معنی). Vocabulary quiz and matching game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap">
+<style>
+/* layout: one centred column; setup bar, then the game board */
+:root{--bg:#eef2f7;--card:#fff;--fg:#172033;--mute:#5b667c;--line:#cbd4e3;--accent:#2445b8;--on:#fff;--good:#146c43;--goodbg:#d7f2e3;--bad:#a8231f;--badbg:#fbe0de}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141f;--card:#1a2030;--fg:#e9edf6;--mute:#a2adc4;--line:#333d55;--accent:#93acff;--on:#10141f;--good:#80dcac;--goodbg:#173b2a;--bad:#ffaaa5;--badbg:#46201f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10141f;--card:#1a2030;--fg:#e9edf6;--mute:#a2adc4;--line:#333d55;--accent:#93acff;--on:#10141f;--good:#80dcac;--goodbg:#173b2a;--bad:#ffaaa5;--badbg:#46201f;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.7 Vazirmatn,Tahoma,sans-serif;direction:rtl;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:640px;margin:auto;padding-block:24px 40px;display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-size:1.7rem;font-weight:800}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:inherit;color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;max-width:100%}
+button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button[aria-pressed="true"],.main{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.status{display:flex;justify-content:space-between;color:var(--mute);font-variant-numeric:tabular-nums;gap:8px}
+.q{background:var(--card);border-radius:14px;padding:28px 16px;text-align:center;font-size:1.8rem;font-weight:800}
+.opts{display:grid;gap:8px}.opts button{padding:12px;font-size:1.1rem}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.match div{display:flex;flex-direction:column;gap:8px;min-width:0}
+.match button{flex:1;min-height:60px;padding:6px;overflow-wrap:anywhere}
+button.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+button.good{background:var(--goodbg);color:var(--good);border-color:var(--good)}
+button.bad{background:var(--badbg);color:var(--bad);border-color:var(--bad)}
+button:disabled{cursor:default}
+ul{padding:0;margin:0;list-style:none}li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:6px 0}
+</style>
+<main>
+<h1>بازی ۲۰۰ لغت آزمون ورودی</h1>
+<div class="row"><button id="mq" aria-pressed="true">چهارگزینه‌ای</button><button id="mm" aria-pressed="false">مچ کردن</button></div>
+<div class="row">
+<select id="grp" aria-label="گروه"></select>
+<select id="dir" aria-label="جهت سؤال"><option value="0">انگلیسی ← فارسی</option><option value="1">فارسی ← انگلیسی</option></select>
+<select id="len" aria-label="تعداد لغت"><option value="10">۱۰ لغت</option><option value="20">۲۰ لغت</option><option value="0">همه</option></select>
+<button id="go">شروع دوباره</button>
+</div>
+<div id="board" style="display:flex;flex-direction:column;gap:12px" aria-live="polite"></div>
+</main>
+<script>
+const W=[["Abundant", "فراوان", 0], ["Accurate", "دقیق", 0], ["Adequate", "کافی، مناسب", 0], ["Apparent", "آشکار، واضح", 0], ["Arbitrary", "دلبخواهی، خودسرانه", 0], ["Complex", "پیچیده", 0], ["Comprehensive", "جامع، فراگیر", 0], ["Considerable", "قابل‌توجه", 0], ["Conventional", "مرسوم، سنتی", 0], ["Crucial", "حیاتی، بسیار مهم", 0], ["Distinct", "متمایز، متفاوت", 0], ["Diverse", "متنوع", 0], ["Essential", "ضروری", 0], ["Evident", "آشکار، مشهود", 0], ["Fundamental", "اساسی، بنیادی", 0], ["Inevitable", "اجتناب‌ناپذیر", 0], ["Initial", "اولیه", 0], ["Relevant", "مرتبط", 0], ["Significant", "قابل‌توجه، مهم", 0], ["Sufficient", "کافی", 0], ["Approach", "رویکرد، روش", 1], ["Assess", "ارزیابی کردن", 1], ["Assume", "فرض کردن", 1], ["Conduct", "انجام دادن، هدایت کردن", 1], ["Confirm", "تأیید کردن", 1], ["Detect", "شناسایی کردن، کشف کردن", 1], ["Determine", "تعیین کردن", 1], ["Discover", "کشف کردن", 1], ["Estimate", "تخمین زدن", 1], ["Examine", "بررسی کردن", 1], ["Experiment", "آزمایش، آزمایش کردن", 1], ["Hypothesis", "فرضیه", 1], ["Investigate", "تحقیق و بررسی کردن", 1], ["Observe", "مشاهده کردن", 1], ["Obtain", "به دست آوردن", 1], ["Procedure", "روش اجرایی، روند", 1], ["Prove", "اثبات کردن", 1], ["Research", "پژوهش، تحقیق", 1], ["Reveal", "آشکار کردن", 1], ["Verify", "تأیید و صحت‌سنجی کردن", 1], ["Analyze", "تحلیل کردن", 2], ["Argument", "استدلال، بحث", 2], ["Claim", "ادعا، ادعا کردن", 2], ["Conclude", "نتیجه‌گیری کردن", 2], ["Contradict", "تناقض داشتن، رد کردن", 2], ["Deduce", "استنتاج کردن", 2], ["Distinguish", "تمایز قائل شدن", 2], ["Imply", "تلویحاً رساندن، دلالت داشتن", 2], ["Infer", "استنباط کردن", 2], ["Interpret", "تفسیر کردن", 2], ["Justify", "توجیه کردن", 2], ["Perceive", "درک کردن، دریافت کردن", 2], ["Predict", "پیش‌بینی کردن", 2], ["Recognize", "تشخیص دادن", 2], ["Reflect", "منعکس کردن، تأمل کردن", 2], ["Speculate", "حدس و گمان زدن", 2], ["Suggest", "پیشنهاد دادن، حاکی بودن", 2], ["Theory", "نظریه", 2], ["Valid", "معتبر، قابل‌قبول", 2], ["Viewpoint", "دیدگاه", 2], ["Adapt", "سازگار شدن", 3], ["Atmosphere", "جو، اتمسفر", 3], ["Biodiversity", "تنوع زیستی", 3], ["Climate", "اقلیم، آب‌وهوا", 3], ["Conserve", "حفظ کردن، صرفه‌جویی کردن", 3], ["Contaminate", "آلوده کردن", 3], ["Deforestation", "جنگل‌زدایی", 3], ["Drought", "خشکسالی", 3], ["Ecosystem", "زیست‌بوم", 3], ["Emission", "انتشار، گاز منتشرشده", 3], ["Endangered", "در معرض خطر انقراض", 3], ["Extinct", "منقرض‌شده", 3], ["Fertile", "حاصلخیز", 3], ["Habitat", "زیستگاه", 3], ["Hazardous", "خطرناک", 3], ["Preserve", "محافظت کردن، حفظ کردن", 3], ["Renewable", "تجدیدپذیر", 3], ["Scarce", "کمیاب", 3], ["Sustainable", "پایدار", 3], ["Vulnerable", "آسیب‌پذیر", 3], ["Attitude", "نگرش", 4], ["Awareness", "آگاهی", 4], ["Bias", "تعصب، سوگیری", 4], ["Behavior", "رفتار", 4], ["Belong", "تعلق داشتن", 4], ["Community", "اجتماع، جامعه محلی", 4], ["Conflict", "تعارض، درگیری", 4], ["Cooperate", "همکاری کردن", 4], ["Discrimination", "تبعیض", 4], ["Diversity", "تنوع", 4], ["Embrace", "پذیرفتن، در آغوش گرفتن", 4], ["Identity", "هویت", 4], ["Interaction", "تعامل", 4], ["Isolate", "منزوی کردن", 4], ["Maintain", "حفظ کردن", 4], ["Norm", "هنجار، معیار", 4], ["Participate", "مشارکت کردن", 4], ["Prejudice", "پیش‌داوری، تعصب", 4], ["Reject", "رد کردن", 4], ["Tendency", "گرایش، تمایل", 4], ["Acquire", "کسب کردن", 5], ["Achievement", "دستاورد", 5], ["Attention", "توجه", 5], ["Capacity", "ظرفیت، توانایی", 5], ["Concentrate", "تمرکز کردن", 5], ["Comprehend", "درک کردن", 5], ["Cognitive", "شناختی", 5], ["Curriculum", "برنامه درسی", 5], ["Develop", "توسعه دادن، رشد کردن", 5], ["Discipline", "نظم، رشته تحصیلی", 5], ["Encourage", "تشویق کردن", 5], ["Enhance", "تقویت کردن، افزایش دادن", 5], ["Evaluate", "ارزیابی کردن", 5], ["Facilitate", "تسهیل کردن", 5], ["Motivation", "انگیزه", 5], ["Perception", "ادراک", 5], ["Retain", "حفظ کردن، در خاطر نگه داشتن", 5], ["Stimulate", "تحریک کردن، برانگیختن", 5], ["Struggle", "تقلا کردن، تلاش دشوار", 5], ["Withdraw", "کناره‌گیری کردن، خارج کردن", 5], ["Consume", "مصرف کردن", 6], ["Consumption", "مصرف", 6], ["Decline", "کاهش، افت کردن", 6], ["Demand", "تقاضا", 6], ["Distribute", "توزیع کردن", 6], ["Efficient", "کارآمد", 6], ["Employ", "استخدام کردن، به‌کار گرفتن", 6], ["Expenditure", "مخارج، هزینه‌ها", 6], ["Generate", "تولید کردن، ایجاد کردن", 6], ["Income", "درآمد", 6], ["Innovation", "نوآوری", 6], ["Investment", "سرمایه‌گذاری", 6], ["Labor", "نیروی کار، کار", 6], ["Manufacture", "تولید کردن", 6], ["Outcome", "نتیجه، پیامد", 6], ["Productivity", "بهره‌وری", 6], ["Revenue", "درآمد، عایدی", 6], ["Shift", "تغییر، جابه‌جایی", 6], ["Supply", "عرضه، تأمین کردن", 6], ["Trend", "روند، گرایش", 6], ["Accomplish", "به انجام رساندن", 7], ["Acknowledge", "پذیرفتن، تصدیق کردن", 7], ["Allocate", "اختصاص دادن", 7], ["Alter", "تغییر دادن", 7], ["Anticipate", "پیش‌بینی کردن، انتظار داشتن", 7], ["Avoid", "اجتناب کردن", 7], ["Cease", "متوقف کردن، پایان دادن", 7], ["Contribute", "کمک کردن، سهم داشتن", 7], ["Diminish", "کاهش یافتن، کم کردن", 7], ["Disrupt", "مختل کردن", 7], ["Eliminate", "حذف کردن", 7], ["Establish", "تأسیس کردن، برقرار کردن", 7], ["Exceed", "فراتر رفتن از", 7], ["Expand", "گسترش دادن", 7], ["Hinder", "مانع شدن", 7], ["Involve", "شامل بودن، درگیر کردن", 7], ["Neglect", "غفلت کردن، نادیده گرفتن", 7], ["Pursue", "دنبال کردن، پیگیری کردن", 7], ["Reinforce", "تقویت کردن", 7], ["Replace", "جایگزین کردن", 7], ["Adverse", "نامطلوب، زیان‌آور", 8], ["Ambiguous", "مبهم، دوپهلو", 8], ["Artificial", "مصنوعی", 8], ["Beneficial", "سودمند", 8], ["Capable", "قادر، توانا", 8], ["Competent", "شایسته، کارآمد", 8], ["Controversial", "بحث‌برانگیز", 8], ["Diverse", "گوناگون", 8], ["Dominant", "غالب، مسلط", 8], ["Feasible", "امکان‌پذیر", 8], ["Frequent", "مکرر، رایج", 8], ["Genuine", "واقعی، اصیل", 8], ["Gradual", "تدریجی", 8], ["Harmful", "مضر", 8], ["Likely", "محتمل", 8], ["Obvious", "آشکار", 8], ["Persistent", "مداوم، پایدار", 8], ["Potential", "بالقوه", 8], ["Rare", "نادر", 8], ["Reliable", "قابل‌اعتماد", 8], ["Access", "دسترسی", 9], ["Advantage", "مزیت", 9], ["Consequence", "پیامد", 9], ["Constraint", "محدودیت", 9], ["Controversy", "اختلاف‌نظر، مناقشه", 9], ["Contribution", "مشارکت، سهم", 9], ["Deficiency", "کمبود، نقص", 9], ["Dimension", "بُعد", 9], ["Disadvantage", "عیب، نقطه‌ضعف", 9], ["Emphasis", "تأکید", 9], ["Evidence", "شواهد، مدرک", 9], ["Impact", "تأثیر", 9], ["Incentive", "مشوق، انگیزه", 9], ["Influence", "نفوذ، تأثیر", 9], ["Insight", "بینش، درک عمیق", 9], ["Limitation", "محدودیت", 9], ["Priority", "اولویت", 9], ["Requirement", "الزام، نیازمندی", 9], ["Responsibility", "مسئولیت", 9], ["Significance", "اهمیت، معنا", 9]],G=["Academic & General Vocabulary", "Research & Scientific Vocabulary", "Thinking, Reasoning & Intelligence", "Environment & Nature", "Society & Human Behavior", "Education, Learning & Psychology", "Economy, Business & Technology", "Important Verbs & Their Meanings", "Less Familiar but Useful Adjectives", "Abstract Nouns & Advanced Vocabulary"];
+const $=id=>document.getElementById(id),fa=n=>n.toLocaleString('fa-IR');
+const skip=new Set(['کردن','دادن','شدن','به','از','در','و','داشتن','بودن','قابل']);
+const extra=['Theory Hypothesis','Assess Evaluate Examine Analyze Investigate Research','Detect Discover Recognize Distinguish','Infer Deduce Conclude','Prove Verify Confirm','Diverse Diversity Biodiversity Distinct','Bias Prejudice Discrimination','Speculate Estimate Predict Assume','Essential Crucial Fundamental','Adequate Sufficient','Capable Competent Efficient','Adverse Harmful Hazardous','Rare Scarce','Imply Suggest','Obtain Acquire','Alter Shift','Hinder Disrupt','Consume Consumption','Controversial Controversy','Contribute Contribution Participate','Persistent Sustainable'].map(s=>s.split(' '));
+const toks=s=>s.split(/[\s،]+/).filter(t=>!skip.has(t));
+const clash=(a,b)=>a[0]===b[0]||toks(a[1]).some(t=>toks(b[1]).includes(t))||extra.some(x=>x.includes(a[0])&&x.includes(b[0]));
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+const face=(b,w,side)=>{b.textContent=w[side];b.dir=side?'rtl':'ltr'};
+let mode='q',pool,i,score,missed,timer;
+['همهٔ گروه‌ها',...G].forEach((g,k)=>{const o=el('option',k?fa(k)+'. '+g:g);o.value=k-1;$('grp').append(o)});
+function start(){clearTimeout(timer);const g=+$('grp').value,n=+$('len').value;
+ pool=shuf(W.filter(w=>g<0||w[2]===g));if(n)pool=pool.slice(0,n);
+ i=0;score=0;missed=new Set();$('dir').hidden=mode!=='q';mode==='q'?quiz():match()}
+function status(a,b){const s=el('div',null,'status');s.append(el('span',a),el('span',b));return s}
+function end(){const B=$('board');B.replaceChildren(el('div',mode==='q'?`امتیاز: ${fa(score)} از ${fa(pool.length)}`:`آفرین! ${fa(pool.length)} لغت وصل شد. خطاها: ${fa(score)}`,'q'));
+ if(missed.size){B.append(el('div','لغت‌هایی که باید مرور شوند:'));const u=el('ul');missed.forEach(w=>{const l=el('li'),e=el('span',w[0]);e.dir='ltr';l.append(el('span',w[1]),e);u.append(l)});
+ const r=el('button','تمرین همین لغت‌ها','main');r.onclick=()=>{pool=shuf([...missed]);i=0;score=0;missed=new Set();mode==='q'?quiz():match()};B.append(u,r)}}
+function quiz(){if(i>=pool.length)return end();const w=pool[i],d=+$('dir').value,B=$('board');
+ const opts=[w];for(const c of shuf(W).sort((a,b)=>(b[2]===w[2])-(a[2]===w[2]))){if(opts.length===4)break;if(!opts.some(o=>clash(o,c)))opts.push(c)}
+ const q=el('div',null,'q');face(q,w,d);const box=el('div',null,'opts');
+ shuf(opts).forEach(o=>{const b=el('button');face(b,o,1-d);if(o===w)b.dataset.ok=1;b.onclick=()=>{
+  box.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.ok)x.className='good'});
+  if(o===w)score++;else{b.className='bad';missed.add(w)}
+  const nx=el('button',i+1<pool.length?'سؤال بعدی':'دیدن نتیجه','main');nx.onclick=()=>{i++;quiz()};B.append(nx);nx.focus()};box.append(b)});
+ B.replaceChildren(status(`سؤال ${fa(i+1)} از ${fa(pool.length)}`,`امتیاز: ${fa(score)}`),q,box)}
+function match(){if(i>=pool.length)return end();const set=[],rest=pool.slice(i);
+ for(const w of rest){if(set.length===5)break;if(!set.some(s=>clash(s,w)))set.push(w)}
+ pool.splice(i,rest.length,...set,...rest.filter(w=>!set.includes(w)));
+ let pick=null,done=0;const B=$('board'),grid=el('div',null,'match');
+ const head=status(`لغت ${fa(i+1)} تا ${fa(i+set.length)} از ${fa(pool.length)}`,`خطا: ${fa(score)}`);
+ [0,1].forEach(side=>{const col=el('div');shuf(set).forEach(w=>{const b=el('button');face(b,w,side);b.onclick=()=>{
+  if(!pick||pick.side===side){pick&&pick.b.classList.remove('sel');pick={b,w,side};b.classList.add('sel');return}
+  const p=pick;pick=null;p.b.classList.remove('sel');
+  if(p.w===w){[b,p.b].forEach(x=>{x.className='good';x.disabled=true});if(++done===set.length){i+=set.length;timer=setTimeout(match,800)}}
+  else{score++;missed.add(p.w);missed.add(w);head.lastChild.textContent=`خطا: ${fa(score)}`;[b,p.b].forEach(x=>{x.classList.add('bad');setTimeout(()=>x.classList.remove('bad'),600)})}
+ };col.append(b)});grid.append(col)});
+ B.replaceChildren(head,el('div','اول یک طرف را بزنید، بعد جفتش را.'),grid)}
+function setMode(m){mode=m;$('mq').setAttribute('aria-pressed',m==='q');$('mm').setAttribute('aria-pressed',m==='m');start()}
+$('mq').onclick=()=>setMode('q');$('mm').onclick=()=>setMode('m');
+['grp','dir','len','go'].forEach(k=>$(k)[k==='go'?'onclick':'onchange']=start);
+start();
+</script>
+
+</body></html>
